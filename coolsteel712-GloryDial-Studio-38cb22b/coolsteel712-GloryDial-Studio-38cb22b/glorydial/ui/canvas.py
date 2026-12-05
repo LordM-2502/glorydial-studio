@@ -16,9 +16,9 @@ from __future__ import annotations
 
 from typing import Dict, Optional
 
-from PyQt6.QtCore import QPointF, QRectF, Qt, pyqtSignal
-from PyQt6.QtGui import QBrush, QColor, QImage, QPainter, QPen, QPixmap
-from PyQt6.QtWidgets import (
+from PyQt5.QtCore import QPointF, QRectF, Qt, pyqtSignal
+from PyQt5.QtGui import QBrush, QColor, QImage, QPainter, QPen, QPixmap
+from PyQt5.QtWidgets import (
     QGraphicsItem,
     QGraphicsPixmapItem,
     QGraphicsRectItem,
@@ -35,7 +35,7 @@ from ..rendering.simulation import SimState, resolve_display_frame_indices, reso
 def pil_to_qpixmap(image) -> QPixmap:
     image = image.convert("RGBA")
     data = image.tobytes("raw", "RGBA")
-    qimg = QImage(data, image.width, image.height, QImage.Format.Format_RGBA8888)
+    qimg = QImage(data, image.width, image.height, QImage.Format_RGBA8888)
     return QPixmap.fromImage(qimg.copy())
 
 
@@ -43,9 +43,9 @@ class BlockItem(QGraphicsPixmapItem):
     def __init__(self, type_id: int, movable: bool = True):
         super().__init__()
         self.type_id = type_id
-        self.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIsSelectable, True)
-        self.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIsMovable, movable)
-        self.setFlag(QGraphicsItem.GraphicsItemFlag.ItemSendsGeometryChanges, True)
+        self.setFlag(QGraphicsItem.ItemIsSelectable, True)
+        self.setFlag(QGraphicsItem.ItemIsMovable, movable)
+        self.setFlag(QGraphicsItem.ItemSendsGeometryChanges, True)
 
 
 class WatchCanvasScene(QGraphicsScene):
@@ -148,7 +148,7 @@ class WatchCanvasScene(QGraphicsScene):
     def _draw_checker(self, w: int, h: int, size: int = 12) -> None:
         rect = QGraphicsRectItem(0, 0, w, h)
         rect.setBrush(QBrush(QColor(30, 31, 36)))
-        rect.setPen(QPen(Qt.PenStyle.NoPen))
+        rect.setPen(QPen(Qt.NoPen))
         rect.setZValue(-100)
         self.addItem(rect)
 
@@ -174,9 +174,9 @@ class WatchCanvasView(QGraphicsView):
         super().__init__(parent)
         self._scene = WatchCanvasScene(self)
         self.setScene(self._scene)
-        self.setRenderHints(QPainter.RenderHint.Antialiasing | QPainter.RenderHint.SmoothPixmapTransform)
+        self.setRenderHints(QPainter.Antialiasing | QPainter.SmoothPixmapTransform)
         self.setBackgroundBrush(QBrush(QColor(24, 25, 29)))
-        self.setDragMode(QGraphicsView.DragMode.NoDrag)
+        self.setDragMode(QGraphicsView.NoDrag)
         self._drag_start_positions: Dict[int, QPointF] = {}
         self.scene().selectionChanged.connect(self._on_selection_changed)
 
@@ -185,7 +185,7 @@ class WatchCanvasView(QGraphicsView):
         self.fit_to_view()
 
     def fit_to_view(self) -> None:
-        self.fitInView(self._scene.sceneRect(), Qt.AspectRatioMode.KeepAspectRatio)
+        self.fitInView(self._scene.sceneRect(), Qt.KeepAspectRatio)
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
@@ -242,16 +242,16 @@ class WatchCanvasView(QGraphicsView):
             self.block_moved.emit(type_id, x, y)
 
     def keyPressEvent(self, event):
-        step = 5 if (event.modifiers() & Qt.KeyboardModifier.ShiftModifier) else 1
+        step = 5 if (event.modifiers() & Qt.ShiftModifier) else 1
         type_id = self._scene.selected_type_id()
         if type_id is not None and event.key() in (
-            Qt.Key.Key_Left, Qt.Key.Key_Right, Qt.Key.Key_Up, Qt.Key.Key_Down,
+            Qt.Key_Left, Qt.Key_Right, Qt.Key_Up, Qt.Key_Down,
         ):
             item = self._scene.items_by_block[type_id]
             anchor = item.data(0)
             base_x, base_y = anchor if anchor is not None else (item.pos().x(), item.pos().y())
-            dx = -step if event.key() == Qt.Key.Key_Left else (step if event.key() == Qt.Key.Key_Right else 0)
-            dy = -step if event.key() == Qt.Key.Key_Up else (step if event.key() == Qt.Key.Key_Down else 0)
+            dx = -step if event.key() == Qt.Key_Left else (step if event.key() == Qt.Key_Right else 0)
+            dy = -step if event.key() == Qt.Key_Up else (step if event.key() == Qt.Key_Down else 0)
             # Nothing touches `item` after this point - safe even though
             # the emit below can trigger a synchronous scene rebuild.
             self.block_moved.emit(type_id, int(base_x + dx), int(base_y + dy))

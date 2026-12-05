@@ -24,7 +24,7 @@ GloryDial Studio is designed to provide a more capable and user-friendly alterna
 * Export `.bin` watch face files
 * Compatible with ClockFaceEdit
 * Designed to support multiple watch/firmware formats rather than being locked to a single device
-* Modern desktop interface built with Python and PyQt6
+* Modern desktop interface built with Python and PyQt5
 
 ---
 
@@ -131,7 +131,7 @@ The exact available elements depend on the watch face format being edited.
 GloryDial Studio is written in:
 
 * **Python**
-* **PyQt6**
+* **PyQt5**
 
 The application is designed as a native desktop application rather than a web-based editor.
 
@@ -146,7 +146,7 @@ GloryDial Studio is currently under active development. While most functionaliti
 ### Requirements
 
 * Python 3.10
-* PyQt6
+* PyQt5
 * Required Python dependencies listed by the project
 
 Clone the repository:
@@ -169,6 +169,20 @@ python main.py
 ```
 
 > The repository structure and dependencies may change during development.
+
+### Windows 32-bit executable
+
+The project can be packaged as a standalone 32-bit Windows executable using
+32-bit Python 3.10. On Windows, run:
+
+```powershell
+.\build_windows_x86.ps1
+```
+
+The executable is written to `dist\GloryDialStudio.exe`. The script checks
+that both Python and the resulting executable are 32-bit. Alternatively, run
+the **Build 32-bit Windows executable** workflow from the GitHub Actions tab
+and download the `GloryDialStudio-win32` artifact.
 
 ---
 

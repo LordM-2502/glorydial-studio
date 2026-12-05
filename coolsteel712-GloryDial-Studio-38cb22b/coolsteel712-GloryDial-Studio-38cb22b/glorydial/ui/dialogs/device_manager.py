@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import Optional
 
-from PyQt6.QtWidgets import (
+from PyQt5.QtWidgets import (
     QComboBox,
     QDialog,
     QDialogButtonBox,
@@ -73,7 +73,7 @@ class DeviceManagerDialog(QDialog):
         right.addLayout(btn_row)
         right.addStretch(1)
 
-        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+        buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
         buttons.accepted.connect(self._on_accept)
         buttons.rejected.connect(self.reject)
         right.addWidget(buttons)
@@ -145,7 +145,7 @@ class DeviceManagerDialog(QDialog):
         if not items:
             return
         name = items[0].data(1000)
-        if QMessageBox.question(self, "Delete device", f"Delete device '{name}'?") == QMessageBox.StandardButton.Yes:
+        if QMessageBox.question(self, "Delete device", f"Delete device '{name}'?") == QMessageBox.Yes:
             self.db.delete(name)
             self._refresh_list()
 

@@ -3,7 +3,7 @@
 
 import sys
 
-from PyQt6.QtWidgets import QApplication
+from PyQt5.QtWidgets import QApplication
 
 from glorydial.ui.main_window import MainWindow, apply_theme
 
@@ -14,7 +14,7 @@ def main() -> int:
     apply_theme(app)
     window = MainWindow()
     window.show()
-    return app.exec()
+    return app.exec_()
 
 
 if __name__ == "__main__":

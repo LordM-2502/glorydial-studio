@@ -5,8 +5,8 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from PyQt6.QtCore import QDate, QDateTime, QTime, QTimer, Qt, pyqtSignal
-from PyQt6.QtWidgets import (
+from PyQt5.QtCore import QDate, QDateTime, QTime, QTimer, Qt, pyqtSignal
+from PyQt5.QtWidgets import (
     QCheckBox,
     QDateTimeEdit,
     QFormLayout,
@@ -96,7 +96,7 @@ class SimulationPanel(QWidget):
         layout.addStretch(1)
 
     def _make_slider(self, lo, hi, val) -> QSlider:
-        s = QSlider(Qt.Orientation.Horizontal)
+        s = QSlider(Qt.Horizontal)
         s.setRange(lo, hi)
         s.setValue(val)
         return s

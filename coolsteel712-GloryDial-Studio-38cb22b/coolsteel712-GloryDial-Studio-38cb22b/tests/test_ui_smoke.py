@@ -2,9 +2,9 @@ import os
 
 import pytest
 
-QtWidgets = pytest.importorskip("PyQt6.QtWidgets")
+QtWidgets = pytest.importorskip("PyQt5.QtWidgets")
 
-from PyQt6.QtWidgets import QApplication
+from PyQt5.QtWidgets import QApplication
 
 from glorydial.formats import reader
 

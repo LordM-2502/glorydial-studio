@@ -1,6 +1,6 @@
 """GloryDial Studio - a modern editor for smartwatch clock-face .bin files.
 
-This package is a clean-room Python/PyQt6 re-implementation of the
+This package is a clean-room Python/PyQt5 re-implementation of the
 behavior of the ClockFaceEdit Java application. Where the original
 source establishes specific, sometimes unusual, binary-format or
 rendering behavior, that behavior is treated as authoritative and is

@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from typing import Optional
 
-from PyQt6.QtCore import Qt, pyqtSignal
-from PyQt6.QtWidgets import (
+from PyQt5.QtCore import Qt, pyqtSignal
+from PyQt5.QtWidgets import (
     QAbstractItemView,
     QHBoxLayout,
     QHeaderView,
@@ -38,12 +38,12 @@ class LayersPanel(QWidget):
         self.tree = QTreeWidget()
         self.tree.setColumnCount(4)
         self.tree.setHeaderLabels(["Block", "ID", "Frames", "Visible"])
-        self.tree.header().setSectionResizeMode(COL_NAME, QHeaderView.ResizeMode.Stretch)
-        self.tree.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
+        self.tree.header().setSectionResizeMode(COL_NAME, QHeaderView.Stretch)
+        self.tree.setSelectionMode(QAbstractItemView.SingleSelection)
         self.tree.setAlternatingRowColors(True)
         self.tree.itemSelectionChanged.connect(self._on_selection_changed)
         self.tree.itemChanged.connect(self._on_item_changed)
-        self.tree.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.tree.setContextMenuPolicy(Qt.CustomContextMenu)
         self.tree.customContextMenuRequested.connect(self._on_context_menu)
         layout.addWidget(self.tree)
 
@@ -61,9 +61,9 @@ class LayersPanel(QWidget):
         self.tree.clear()
         for block in project.ordered_blocks_for_compile():
             item = QTreeWidgetItem([block.name, str(block.type_id), str(block.images_count), ""])
-            item.setData(0, Qt.ItemDataRole.UserRole, block.type_id)
-            item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
-            item.setCheckState(COL_VISIBLE, Qt.CheckState.Checked if block.visible else Qt.CheckState.Unchecked)
+            item.setData(0, Qt.UserRole, block.type_id)
+            item.setFlags(item.flags() | Qt.ItemIsUserCheckable)
+            item.setCheckState(COL_VISIBLE, Qt.Checked if block.visible else Qt.Unchecked)
             if block.is_hand:
                 item.setForeground(0, self.palette().highlight())
             self.tree.addTopLevelItem(item)
@@ -76,23 +76,23 @@ class LayersPanel(QWidget):
             return
         items = self.tree.selectedItems()
         if items:
-            self.block_selected.emit(items[0].data(0, Qt.ItemDataRole.UserRole))
+            self.block_selected.emit(items[0].data(0, Qt.UserRole))
 
     def _on_item_changed(self, item: QTreeWidgetItem, column: int) -> None:
         if self._updating or column != COL_VISIBLE:
             return
-        type_id = item.data(0, Qt.ItemDataRole.UserRole)
-        self.visibility_toggled.emit(type_id, item.checkState(COL_VISIBLE) == Qt.CheckState.Checked)
+        type_id = item.data(0, Qt.UserRole)
+        self.visibility_toggled.emit(type_id, item.checkState(COL_VISIBLE) == Qt.Checked)
 
     def _on_context_menu(self, pos) -> None:
         item = self.tree.itemAt(pos)
         if item is None:
             return
-        type_id = item.data(0, Qt.ItemDataRole.UserRole)
+        type_id = item.data(0, Qt.UserRole)
         menu = QMenu(self)
         dup_action = menu.addAction("Duplicate frames from...")
         del_action = menu.addAction("Delete block")
-        chosen = menu.exec(self.tree.viewport().mapToGlobal(pos))
+        chosen = menu.exec_(self.tree.viewport().mapToGlobal(pos))
         if chosen == dup_action:
             self.duplicate_requested.emit(type_id)
         elif chosen == del_action:

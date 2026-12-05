@@ -6,9 +6,10 @@ from pathlib import Path
 from typing import Optional
 
 from PIL import Image
-from PyQt6.QtCore import Qt
-from PyQt6.QtGui import QAction, QKeySequence
-from PyQt6.QtWidgets import (
+from PyQt5.QtCore import Qt
+from PyQt5.QtGui import QKeySequence
+from PyQt5.QtWidgets import (
+    QAction,
     QDockWidget,
     QFileDialog,
     QLabel,
@@ -67,19 +68,19 @@ class MainWindow(QMainWindow):
         self.layers_panel.add_requested.connect(self._on_add_block)
         layers_dock = QDockWidget("Layers", self)
         layers_dock.setWidget(self.layers_panel)
-        self.addDockWidget(Qt.DockWidgetArea.LeftDockWidgetArea, layers_dock)
+        self.addDockWidget(Qt.LeftDockWidgetArea, layers_dock)
 
         self.properties_panel = PropertiesPanel()
         self.properties_panel.property_changed.connect(self._on_property_changed)
         properties_dock = QDockWidget("Properties", self)
         properties_dock.setWidget(self.properties_panel)
-        self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, properties_dock)
+        self.addDockWidget(Qt.RightDockWidgetArea, properties_dock)
 
         self.simulation_panel = SimulationPanel()
         self.simulation_panel.changed.connect(self._on_sim_changed)
         sim_dock = QDockWidget("Simulation", self)
         sim_dock.setWidget(self.simulation_panel)
-        self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, sim_dock)
+        self.addDockWidget(Qt.RightDockWidgetArea, sim_dock)
 
         self.timeline_panel = TimelinePanel()
         self.timeline_panel.import_requested.connect(self._on_frame_import)
@@ -90,7 +91,7 @@ class MainWindow(QMainWindow):
         self.timeline_panel.export_requested.connect(self._on_frame_export)
         timeline_dock = QDockWidget("Frames", self)
         timeline_dock.setWidget(self.timeline_panel)
-        self.addDockWidget(Qt.DockWidgetArea.BottomDockWidgetArea, timeline_dock)
+        self.addDockWidget(Qt.BottomDockWidgetArea, timeline_dock)
 
         self._build_menu_and_toolbar()
 
@@ -103,10 +104,10 @@ class MainWindow(QMainWindow):
         menu = self.menuBar()
 
         file_menu = menu.addMenu("&File")
-        self._add_action(file_menu, "&New...", self._on_new, QKeySequence.StandardKey.New)
-        self._add_action(file_menu, "&Open BIN...", self._on_open, QKeySequence.StandardKey.Open)
-        self._add_action(file_menu, "&Save", self._on_save, QKeySequence.StandardKey.Save)
-        self._add_action(file_menu, "Save &As...", self._on_save_as, QKeySequence.StandardKey.SaveAs)
+        self._add_action(file_menu, "&New...", self._on_new, QKeySequence.New)
+        self._add_action(file_menu, "&Open BIN...", self._on_open, QKeySequence.Open)
+        self._add_action(file_menu, "&Save", self._on_save, QKeySequence.Save)
+        self._add_action(file_menu, "Save &As...", self._on_save_as, QKeySequence.SaveAs)
         file_menu.addSeparator()
         self._add_action(file_menu, "Export Preview as PNG...", self._on_export_preview)
         file_menu.addSeparator()
@@ -191,7 +192,7 @@ class MainWindow(QMainWindow):
 
     def _on_delete_block(self, type_id: int) -> None:
         name = block_schema.block_name(type_id)
-        if QMessageBox.question(self, "Delete block", f"Delete block '{name}'?") != QMessageBox.StandardButton.Yes:
+        if QMessageBox.question(self, "Delete block", f"Delete block '{name}'?") != QMessageBox.Yes:
             return
         self.project.remove_block(type_id)
         if self._selected_type_id == type_id:
@@ -200,7 +201,7 @@ class MainWindow(QMainWindow):
 
     def _on_add_block(self) -> None:
         dlg = AddBlockDialog(self.project, self)
-        if dlg.exec() and dlg.chosen_type_id is not None:
+        if dlg.exec_() and dlg.chosen_type_id is not None:
             self.project.add_block(dlg.chosen_type_id)
             self._selected_type_id = dlg.chosen_type_id
             self._refresh_all()
@@ -265,7 +266,7 @@ class MainWindow(QMainWindow):
     # ---- file operations ----------------------------------------------------
     def _on_new(self) -> None:
         dlg = NewProjectDialog(self.device_db, self)
-        if not dlg.exec():
+        if not dlg.exec_():
             return
         device = dlg.result_device
         self.project = Project(
@@ -329,7 +330,7 @@ class MainWindow(QMainWindow):
 
     def _on_device_manager(self) -> None:
         dlg = DeviceManagerDialog(self.device_db, self)
-        dlg.exec()
+        dlg.exec_()
 
     def _on_about(self) -> None:
         QMessageBox.information(

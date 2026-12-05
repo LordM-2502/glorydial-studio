@@ -5,9 +5,9 @@ from __future__ import annotations
 
 from typing import Optional
 
-from PyQt6.QtCore import QSize, Qt, pyqtSignal
-from PyQt6.QtGui import QIcon, QImage, QPixmap
-from PyQt6.QtWidgets import (
+from PyQt5.QtCore import QSize, Qt, pyqtSignal
+from PyQt5.QtGui import QIcon, QImage, QPixmap
+from PyQt5.QtWidgets import (
     QAbstractItemView,
     QFileDialog,
     QHBoxLayout,
@@ -24,7 +24,7 @@ def _pil_to_icon(image, max_size: int = 64) -> QPixmap:
     image = image.convert("RGBA")
     image.thumbnail((max_size, max_size))
     data = image.tobytes("raw", "RGBA")
-    qimg = QImage(data, image.width, image.height, QImage.Format.Format_RGBA8888)
+    qimg = QImage(data, image.width, image.height, QImage.Format_RGBA8888)
     return QPixmap.fromImage(qimg.copy())
 
 
@@ -44,12 +44,12 @@ class TimelinePanel(QWidget):
         layout.setContentsMargins(6, 6, 6, 6)
 
         self.list = QListWidget()
-        self.list.setViewMode(QListWidget.ViewMode.IconMode)
+        self.list.setViewMode(QListWidget.IconMode)
         self.list.setIconSize(QSize(64, 64))
         self.list.setFixedHeight(100)
-        self.list.setFlow(QListWidget.Flow.LeftToRight)
-        self.list.setMovement(QListWidget.Movement.Snap)
-        self.list.setDragDropMode(QAbstractItemView.DragDropMode.InternalMove)
+        self.list.setFlow(QListWidget.LeftToRight)
+        self.list.setMovement(QListWidget.Snap)
+        self.list.setDragDropMode(QAbstractItemView.InternalMove)
         self.list.itemSelectionChanged.connect(self._on_selection_changed)
         self.list.model().rowsMoved.connect(self._on_rows_moved)
         layout.addWidget(self.list, 1)
